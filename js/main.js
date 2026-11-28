@@ -75,7 +75,7 @@ $("#formatHint").textContent = MIME ? `优先编码：${MIME}` : "编码：由�
 
 // initial state
 setAutoScore(autoScore);
-if(!azureEnabled()) $("#scoreHint").textContent = "未配置评分服务（js/config.js 中的 AZURE_PROXY_URL），无法自动评分。";
+if(!azureEnabled()) $("#scoreHint").textContent = "未配置语音服务（js/config.js 中的 AZURE_GAS_URL，或「设置 → 3. 语音服务」），无法自动评分。";
 showView("input");
 setButtons({rec:true, stop:false, save:false});
 

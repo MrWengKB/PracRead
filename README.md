@@ -52,12 +52,12 @@
 
 限制：学生没有登录，拿到链接的人可以选别人的名字提交。如需要，可以以后给每个学生加一个简单的个人密码。
 
-## Azure 备用通道（Google Apps Script）
+## Azure 语音服务（Google Apps Script）
 
-评分和示范朗读平时走 Cloudflare Worker（`worker/azure-proxy.js`）。Cloudflare 不通时，网页会自动改走 Google Apps Script（`apps-script/AzureProxy.gs`）。
+发音评分和示范朗读通过 Google Apps Script（`apps-script/AzureProxy.gs`）调用 Azure，Azure 密钥保存在 Apps Script 的脚本属性里。网站默认使用作者部署的这一份。老师也可以自己部署一份，在网页「设置 → 3. 语音服务」里填上网址，改用自己的额度；之后发布的作业链接会带上这个网址。
 
 1. 打开 [script.google.com](https://script.google.com)，点「新建项目」，把 `apps-script/AzureProxy.gs` 的全部内容粘贴进去，然后保存。
 2. 左侧点齿轮「项目设置」，拉到最下面的「脚本属性」，添加 `AZURE_SPEECH_KEY`（Azure 的 KEY 1）和 `AZURE_SPEECH_REGION`（`southeastasia`）。
 3. 点「部署 → 新建部署」，类型选「网页应用」，执行身份选「我」，谁可以访问选「任何人」，然后点部署并按提示授权。
 4. 在浏览器打开 `网页应用网址?action=ping`，看到 `"ok": true` 就说明设置正确。
-5. 把网址填到 `js/config.js` 的 `AZURE_GAS_URL`。
+5. 把网址填到网页「设置 → 3. 语音服务」，或者填进 `js/config.js` 的 `AZURE_GAS_URL`（作为网站默认）。

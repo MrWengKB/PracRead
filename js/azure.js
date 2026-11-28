@@ -1,5 +1,5 @@
 // ---------- Azure pronunciation assessment (optional) ----------
-// 录音 -> 16kHz 单声道 WAV -> 发给自己的代理（worker/azure-proxy.js）-> Azure 新加坡区域。
+// 录音 -> 16kHz 单声道 WAV -> Google Apps Script（apps-script/AzureProxy.gs）-> Azure 新加坡区域。
 // 密钥只放在代理里，不会出现在网页中。
 
 // 语音服务网址的优先级：作业链接里带的（发布老师自己的额度） > 本机设置里填的 > 网站默认（js/config.js）
@@ -9,12 +9,10 @@ function ownAzureUrl(){
   return isValidSheetUrl(u) ? u : "";
 }
 function customAzureUrl(){ return isValidSheetUrl(azureLinkUrl) ? azureLinkUrl : ownAzureUrl(); }
-// 用了自己的语音服务时，就不再用网站默认的 Cloudflare 通道
-function cfProxyUrl(){ return customAzureUrl() ? "" : (typeof AZURE_PROXY_URL === "string" ? AZURE_PROXY_URL : "").trim().replace(/\/+$/, ""); }
 function gasProxyUrl(){ return customAzureUrl() || (typeof AZURE_GAS_URL === "string" ? AZURE_GAS_URL : "").trim(); }
-function azureEnabled(){ return !!(cfProxyUrl() || gasProxyUrl()); }
+function azureEnabled(){ return !!gasProxyUrl(); }
 
-// 备用通道：Google Apps Script（apps-script/AzureProxy.gs）
+// 调用 Google Apps Script（apps-script/AzureProxy.gs）
 async function gasAzureCall(payload){
   let resp;
   try{
@@ -25,11 +23,11 @@ async function gasAzureCall(payload){
       redirect: "follow"
     });
   }catch(e){
-    throw new Error("连不上备用评分服务（Apps Script）：" + (e && e.message ? e.message : e));
+    throw new Error("连不上语音服务（Apps Script）：" + (e && e.message ? e.message : e));
   }
   let data;
-  try{ data = JSON.parse(await resp.text()); }catch(_){ throw new Error("备用评分服务返回的不是正确数据，请确认 Apps Script 部署时「谁可以访问」选的是「任何人」。"); }
-  if(!data.ok) throw new Error(data.error || "备用评分服务出错。");
+  try{ data = JSON.parse(await resp.text()); }catch(_){ throw new Error("语音服务返回的不是正确数据，请确认 Apps Script 部署时「谁可以访问」选的是「任何人」。"); }
+  if(!data.ok) throw new Error(data.error || "语音服务出错。");
   return data;
 }
 
@@ -79,49 +77,10 @@ async function blobToWav16k(blob){
 async function azureAssess(blob, referenceText){
   const { wav, seconds } = await blobToWav16k(blob);
   if(seconds > 60) throw new Error("录音超过 60 秒，Azure 单次最多评 60 秒。请把文本分段朗读。");
-  let cfErr = null;
-  if(cfProxyUrl()){
-    try{
-      const data = await cfAssess(wav, referenceText);
-      data._seconds = seconds;
-      return data;
-    }catch(e){
-      if(!e.fallback || !gasProxyUrl()) throw e;
-      cfErr = e;  // Cloudflare 不通，改用 Apps Script
-    }
-  }
   const d = await gasAzureCall({ action: "assess", ref: referenceText, wav: bytesToBase64(await wav.arrayBuffer()) });
   const data = d.result || {};
   data._seconds = seconds;
-  if(cfErr) console.warn("Cloudflare 评分失败，已改用 Apps Script：", cfErr.message);
   return data;
-}
-
-async function cfAssess(wav, referenceText){
-  const url = cfProxyUrl() + "/assess";
-  let resp;
-  try{
-    resp = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "audio/wav",
-        "X-Reference-Text": encodeURIComponent(referenceText)
-      },
-      body: wav
-    });
-  }catch(e){
-    // 网络层失败（含 CORS 被拦）：浏览器只给 "Failed to fetch"
-    const err = new Error(`连不上评分服务（${e && e.message ? e.message : e}）。请在浏览器打开 ${cfProxyUrl()}/ 检查：应显示 "service": "pracread-azure"；若显示 Hello World，说明 Worker 代码还没换成 azure-proxy.js。`);
-    err.fallback = true;
-    throw err;
-  }
-  if(!resp.ok){
-    const t = await resp.text().catch(()=> "");
-    const err = new Error(`评分服务出错（${resp.status}）${t ? "：" + t.slice(0, 200) : ""}`);
-    err.fallback = resp.status >= 500 || resp.status === 403 || resp.status === 404 || resp.status === 429;
-    throw err;
-  }
-  return await resp.json();
 }
 
 async function runAzureScore(){

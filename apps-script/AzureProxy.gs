@@ -1,6 +1,6 @@
-// 朗读练习 · Azure 语音备用通道（Google Apps Script）
-// 作用和 worker/azure-proxy.js（Cloudflare）一样：保管 Azure 密钥，替网页调用 Azure 的
-// 发音评分（assess）和示范朗读（tts）。Cloudflare 不通时，网页会自动改用这里。
+// 朗读练习 · Azure 语音服务（Google Apps Script）
+// 保管 Azure 密钥，替网页调用 Azure 的发音评分（assess）和示范朗读（tts）。
+// 网站默认用作者部署的这一份；老师也可以自己部署一份，在网页「设置 → 3. 语音服务」里填上网址，用自己的额度。
 //
 // 部署：
 //   1. 打开 script.google.com → 新建项目，把本文件全部内容粘贴进去，保存。
@@ -9,7 +9,7 @@
 //        AZURE_SPEECH_REGION  southeastasia
 //        AZURE_TTS_VOICE      （可选）示范朗读的声音，默认 zh-CN-XiaoxiaoNeural
 //   3. 右上角「部署 → 新建部署」，类型选「网页应用」，执行身份「我」，谁可以访问「任何人」，部署并授权。
-//   4. 复制网页应用网址（…/exec），填到网站 js/config.js 的 AZURE_GAS_URL。
+//   4. 复制网页应用网址（…/exec），填到网页「设置 → 3. 语音服务」（或网站 js/config.js 的 AZURE_GAS_URL）。
 //   自检：在浏览器打开 网址?action=ping ，应看到 "ok": true。
 
 const MAX_AUDIO_BYTES = 2500000;   // 约 60 秒 16kHz 单声道 WAV

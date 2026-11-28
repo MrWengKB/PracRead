@@ -1,4 +1,4 @@
-// ---------- 示范朗读（Azure 语音合成，经 worker/azure-proxy.js 的 /tts，备用 apps-script/AzureProxy.gs） ----------
+// ---------- 示范朗读（Azure 语音合成，经 apps-script/AzureProxy.gs） ----------
 // 按句合成、按句播放并高亮。打开「示范朗读」后，点任意文字从那一句开始读。
 const DemoReader = (() => {
   let on = false;
@@ -11,7 +11,6 @@ const DemoReader = (() => {
   audio.preload = "auto";
   const SILENT = "data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQxAADB8AhSmxhIIEVCSiJrDCQBTcu3UrAIwUdkRgQbFAZC1CQEwTJ9mjRvBA4UOLD8nKVOWfh+UlK3z/177OXrfOdKl7pyn3Xf//WreyTRUoAWgBgkOAGbZHBgG1OF6zM82DWbZaUmMBptgQhGjsyYqc9ae9XFz280948NMBWInljyzsNRFLPWdnZGWrddDsjK1unuSrVN9jJsK8KuQtQCtMBjCEtImISdNKJOopIpBFpNSMbIHCSRpRR5iakjTiyzLhchUUBwCgyKiweBv/7UsQbg8isVNoMPMjAAAA0gAAABEVFGmgqK////9bP/6XCykxBTUUzLjEwMKqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq";
 
-  let cfDead = false;   // Cloudflare 的 /tts 不通时，本次改用 Apps Script
   function available(){ return azureEnabled(); }
 
   const END = /[。！？!?；;…\n]/;
@@ -50,24 +49,13 @@ const DemoReader = (() => {
     return out;
   }
 
-  async function fetchCf(its){
-    const r = await fetch(cfProxyUrl() + "/tts?q=" + encodeURIComponent(JSON.stringify(its)));
-    if (!r.ok) throw new Error((await r.text().catch(() => "")) || ("HTTP " + r.status));
-    return URL.createObjectURL(await r.blob());
-  }
   async function fetchGas(its){
     const d = await gasAzureCall({ action: "tts", items: its });
     const bin = atob(d.mp3), bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     return URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
   }
-  async function synth(its){
-    if (cfProxyUrl() && !cfDead){
-      try{ return await fetchCf(its); }
-      catch(e){ if (!gasProxyUrl()) throw e; cfDead = true; }
-    }
-    return fetchGas(its);
-  }
+  const synth = fetchGas;
 
   function audioFor(k){
     const its = items(sentences[k]);
