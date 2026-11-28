@@ -175,6 +175,13 @@ textarea::placeholder{ color: rgba(167,176,192,.7); }
   color: var(--text);
 }
 .py.hidden{ visibility:hidden; }
+.zh{ cursor:pointer; border-radius:8px; -webkit-tap-highlight-color: transparent; }
+.zh:hover{ background: rgba(255,255,255,.06); }
+.zh:focus-visible{ outline: 2px solid rgba(120,170,255,.6); outline-offset: 1px; }
+.zh.reveal .py.hidden{ visibility:visible; color: rgba(255,214,102,.95); }
+.zh.tapped{ animation: zhTap .5s ease-out; }
+@keyframes zhTap{ 0%{ background: rgba(120,170,255,.28); } 100%{ background: transparent; } }
+.tap-hint{ margin: 6px 0 0; font-size: 13px; color: var(--muted, rgba(167,176,192,.85)); }
 
 /* Recorder */
 .recbox{

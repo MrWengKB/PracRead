@@ -1,17 +1,27 @@
 // ---------- Pinyin rendering ----------
 function renderTextWithPinyin(text, show){
-  // Use pinyin-pro for whole text -> pinyin array aligned by char
-  // We use pinyin(text, { type:'array', toneType:'symbol', nonZh:'spaced' })
-  // Note: nonZh:'spaced' inserts non-Chinese chunks as separate array elements; alignment is not strictly 1:1 with original.
-  // So we do a safer per-character approach for Chinese chars only.
+  // Prefer whole-text conversion (type:'all') so polyphonic characters get
+  // context-aware readings; it returns one item per original character.
+  // Fall back to per-character conversion if that is unavailable.
   const { pinyin } = window.pinyinPro || {};
+  const chars = Array.from(text || "");
+  let pys = null;
+  if (pinyin){
+    try{
+      const all = pinyin(text, { type: "all", toneType: "symbol" });
+      if (Array.isArray(all) && all.length === chars.length) pys = all.map(o => o && o.pinyin || "");
+    }catch(e){ pys = null; }
+  }
+
   const frag = document.createDocumentFragment();
 
-  for (const ch of text){
+  chars.forEach((ch, i) => {
     if (isChineseChar(ch)){
-      const py = pinyin ? pinyin(ch, { toneType: "symbol" }) : "";
+      const py = pys ? pys[i] : (pinyin ? pinyin(ch, { toneType: "symbol" }) : "");
       const span = document.createElement("span");
       span.className = "zh";
+      span.setAttribute("role", "button");
+      span.tabIndex = 0;
 
       const pyEl = document.createElement("span");
       pyEl.className = "py" + (show ? "" : " hidden");
@@ -28,9 +38,69 @@ function renderTextWithPinyin(text, show){
       // keep punctuation / whitespace as-is
       frag.appendChild(document.createTextNode(ch));
     }
-  }
+  });
 
   const box = $("#display");
   box.innerHTML = "";
   box.appendChild(frag);
 }
+
+// ---------- Tap a character: reveal its pinyin + speak it ----------
+const CharSpeech = (() => {
+  const synth = window.speechSynthesis;
+  let voice = null;
+
+  function pickVoice(){
+    if (!synth) return;
+    const vs = synth.getVoices() || [];
+    voice =
+      vs.find(v => /^zh[-_]CN/i.test(v.lang)) ||
+      vs.find(v => /^cmn/i.test(v.lang)) ||
+      vs.find(v => /^zh/i.test(v.lang)) || null;
+  }
+  if (synth){
+    pickVoice();
+    if (typeof synth.addEventListener === "function") synth.addEventListener("voiceschanged", pickVoice);
+    else synth.onvoiceschanged = pickVoice;
+  }
+
+  function speak(text){
+    if (!synth || !window.SpeechSynthesisUtterance || !text) return;
+    try{
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = (voice && voice.lang) || "zh-CN";
+      if (voice) u.voice = voice;
+      u.rate = 0.8;
+      synth.speak(u);
+    }catch(e){ console.warn("speech failed", e); }
+  }
+  return { speak, supported: !!synth };
+})();
+
+function onCharTap(zh){
+  const pyEl = zh.querySelector(".py");
+  const hzEl = zh.querySelector(".hz");
+  // When pinyin display is off, tapping toggles this character's pinyin.
+  if (pyEl && pyEl.classList.contains("hidden")){
+    zh.classList.toggle("reveal");
+  }
+  zh.classList.remove("tapped");
+  void zh.offsetWidth; // restart flash animation
+  zh.classList.add("tapped");
+  CharSpeech.speak(hzEl ? hzEl.textContent : "");
+}
+
+(function bindCharTap(){
+  const box = document.getElementById("display");
+  if (!box) return;
+  box.addEventListener("click", (e) => {
+    const zh = e.target.closest && e.target.closest(".zh");
+    if (zh && box.contains(zh)) onCharTap(zh);
+  });
+  box.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const zh = e.target.closest && e.target.closest(".zh");
+    if (zh){ e.preventDefault(); onCharTap(zh); }
+  });
+})();
