@@ -17,7 +17,7 @@
   <!-- pinyin-pro CDN -->
   <script src="https://unpkg.com/pinyin-pro@3.26.0/dist/index.js"></script>
 
-  <link rel="stylesheet" href="style.css?v=20261128i" />
+  <link rel="stylesheet" href="style.css?v=20261128j" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -41,12 +41,15 @@
         <div class="hint">生成后进入朗读界面；可随时返回修改文本。</div>
       </div>
       <div class="card-bd">
+        <div class="row" style="margin-bottom:10px;">
+          <button id="btnSample" class="btn" type="button" title="填入一篇示例短文，再点一次换下一篇">添加示例短文</button>
+        </div>
         <textarea id="inputText" placeholder="在这里粘贴或输入要朗读的文字（支持换行）。"></textarea>
         <div class="row" style="margin-top:12px;">
           <button id="btnGenerate" class="btn primary">生成</button>
           <button id="btnPublish" class="btn ok" title="把这段文字发布成作业，生成链接发给学生">发布作业</button>
           <div class="spacer"></div>
-          <div class="hint">提示：拼音会按“逐字”展示，主要适合普通话朗读训练；多音字会按库的默认读音推断。</div>
+          <div class="hint">提示：拼音逐字显示，多音字按上下文判断读音；发布作业时可以核查多音字。</div>
         </div>
       </div>
     </section>
@@ -279,25 +282,25 @@
     </div>
   </dialog>
 
-  <script src="js/utils.js?v=20261128i"></script>
-  <script src="js/db.js?v=20261128i"></script>
-  <script src="js/state.js?v=20261128i"></script>
-  <script src="js/polyphone.js?v=20261128i"></script>
-  <script src="js/common-chars.js?v=20261128i"></script>
-  <script src="js/pinyin.js?v=20261128i"></script>
-  <script src="js/demo.js?v=20261128i"></script>
-  <script src="js/audio-list.js?v=20261128i"></script>
-  <script src="js/config.js?v=20261128i"></script>
-  <script src="js/sheet-api.js?v=20261128i"></script>
-  <script src="js/assignment-link.js?v=20261128i"></script>
-  <script src="js/score.js?v=20261128i"></script>
-  <script src="js/score-ui.js?v=20261128i"></script>
-  <script src="js/azure.js?v=20261128i"></script>
-  <script src="js/recorder.js?v=20261128i"></script>
-  <script src="js/main.js?v=20261128i"></script>
-  <script src="js/vendor/qrcode.js?v=20261128i"></script>
-  <script src="js/qr.js?v=20261128i"></script>
-  <script src="js/admin.js?v=20261128i"></script>
+  <script src="js/utils.js?v=20261128j"></script>
+  <script src="js/db.js?v=20261128j"></script>
+  <script src="js/state.js?v=20261128j"></script>
+  <script src="js/polyphone.js?v=20261128j"></script>
+  <script src="js/common-chars.js?v=20261128j"></script>
+  <script src="js/pinyin.js?v=20261128j"></script>
+  <script src="js/demo.js?v=20261128j"></script>
+  <script src="js/audio-list.js?v=20261128j"></script>
+  <script src="js/config.js?v=20261128j"></script>
+  <script src="js/sheet-api.js?v=20261128j"></script>
+  <script src="js/assignment-link.js?v=20261128j"></script>
+  <script src="js/score.js?v=20261128j"></script>
+  <script src="js/score-ui.js?v=20261128j"></script>
+  <script src="js/azure.js?v=20261128j"></script>
+  <script src="js/recorder.js?v=20261128j"></script>
+  <script src="js/main.js?v=20261128j"></script>
+  <script src="js/vendor/qrcode.js?v=20261128j"></script>
+  <script src="js/qr.js?v=20261128j"></script>
+  <script src="js/admin.js?v=20261128j"></script>
 </body>
 </html>
 
