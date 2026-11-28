@@ -17,7 +17,7 @@
   <!-- pinyin-pro CDN -->
   <script src="https://unpkg.com/pinyin-pro@3.26.0/dist/index.js"></script>
 
-  <link rel="stylesheet" href="style.css?v=20261128l" />
+  <link rel="stylesheet" href="style.css?v=20261128m" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -249,6 +249,21 @@
           <div class="hint" style="margin-bottom:8px;">点击班级可以把名单载入上面修改。</div>
           <div id="classList" class="chips"></div>
         </div>
+
+        <hr class="sep" />
+        <div class="section-title">3. 语音服务（发音评分、示范朗读）</div>
+        <div class="hint" style="margin-bottom:10px;">没有设置时，用的是网站作者的个人 Azure 免费额度，用的人多了可能会受限。建议用你自己的免费额度：设置一次就好，你发布的作业链接会自动带上，学生用的就是你的额度。</div>
+        <div class="field">
+          <div class="row">
+            <label for="setAzureUrl">我的语音服务网址（Apps Script 网页应用网址）</label>
+            <button id="btnAzureHow" class="btn small" type="button">如何设置</button>
+          </div>
+          <input id="setAzureUrl" class="input" placeholder="留空 = 使用网站默认额度；或填 https://script.google.com/macros/s/……/exec" />
+        </div>
+        <div class="row">
+          <button id="btnSaveAzure" class="btn primary">保存并测试</button>
+        </div>
+        <div class="msg" id="azureMsg"></div>
       </div>
     </section>
     <p class="foot-link"><a href="https://mrwengkb.github.io/FeatureReq/?app=PracRead" target="_blank" rel="noopener">功能建议</a></p>
@@ -283,25 +298,90 @@
     </div>
   </dialog>
 
-  <script src="js/utils.js?v=20261128l"></script>
-  <script src="js/db.js?v=20261128l"></script>
-  <script src="js/state.js?v=20261128l"></script>
-  <script src="js/polyphone.js?v=20261128l"></script>
-  <script src="js/common-chars.js?v=20261128l"></script>
-  <script src="js/pinyin.js?v=20261128l"></script>
-  <script src="js/demo.js?v=20261128l"></script>
-  <script src="js/audio-list.js?v=20261128l"></script>
-  <script src="js/config.js?v=20261128l"></script>
-  <script src="js/sheet-api.js?v=20261128l"></script>
-  <script src="js/assignment-link.js?v=20261128l"></script>
-  <script src="js/score.js?v=20261128l"></script>
-  <script src="js/score-ui.js?v=20261128l"></script>
-  <script src="js/azure.js?v=20261128l"></script>
-  <script src="js/recorder.js?v=20261128l"></script>
-  <script src="js/main.js?v=20261128l"></script>
-  <script src="js/vendor/qrcode.js?v=20261128l"></script>
-  <script src="js/qr.js?v=20261128l"></script>
-  <script src="js/admin.js?v=20261128l"></script>
+
+  <!-- 如何设置自己的语音服务 -->
+  <dialog id="azureHowDlg" class="dlg">
+    <div class="dlg-hd">
+      <div>如何使用自己的语音服务额度</div>
+      <button id="btnAzureHowClose" class="btn small" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="dlg-bd guide">
+      <p class="hint">发音评分和示范朗读用的是微软 Azure 的语音服务。Azure 有免费额度（每月约 5 小时录音评分、50 万字示范朗读），一般一个班够用。选下面适合你的一种方式。</p>
+
+      <details>
+        <summary>方式一：用同事分享的网址（最简单）</summary>
+        <ol class="steps">
+          <li>向已经设置好的同事要他的「语音服务网址」（以 <code>/exec</code> 结尾）。</li>
+          <li>贴到「设置 → 3. 语音服务」的网址栏，点 <b>保存并测试</b>。</li>
+        </ol>
+        <p class="hint">用量会算在这位同事的额度里，请不要外传。</p>
+      </details>
+
+      <details>
+        <summary>方式二：自己搭一个（约 15 分钟，可以分享给同事）</summary>
+        <p class="hint">先申请 Azure 语音服务（拿到密钥），再用 Google Apps Script 搭一个中转，把密钥存在你自己的 Google 账号里，网页上不会出现密钥。</p>
+        <div class="section-title" style="margin-top:10px;">第一步：申请 Azure 语音服务</div>
+        <ol class="steps">
+          <li>打开 <a href="https://azure.microsoft.com/free" target="_blank" rel="noopener">azure.microsoft.com/free</a>，用微软账号注册。需要手机验证和绑定信用卡（只用来验证身份，免费层不扣费）。</li>
+          <li>进入 <a href="https://portal.azure.com" target="_blank" rel="noopener">portal.azure.com</a>，在顶部搜索「Speech」或「语音服务」，点 <b>创建</b>。</li>
+          <li>资源组：新建一个，名字随意；区域：<b>Southeast Asia</b>；名称：随意；定价层：<b>Free F0</b>。然后创建。</li>
+          <li>创建好后打开这个资源，在 <b>密钥和终结点</b> 里复制 <b>KEY 1</b>。</li>
+        </ol>
+        <div class="section-title" style="margin-top:10px;">第二步：用 Google Apps Script 搭中转</div>
+        <ol class="steps">
+          <li>打开 <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a>，点 <b>新建项目</b>。建议用个人 Gmail，学校账号可能不允许第 5 步的「任何人」。</li>
+          <li>把编辑器里原有的代码全部删掉，点下面的 <b>复制代码</b>，粘贴进去，按 💾 保存。</li>
+          <li>左侧点齿轮 <b>项目设置</b>，拉到最下面 <b>脚本属性</b>，添加两项：<br><code>AZURE_SPEECH_KEY</code> = 第一步复制的 KEY 1<br><code>AZURE_SPEECH_REGION</code> = <code>southeastasia</code></li>
+          <li>点右上角 <b>部署 → 新建部署</b>，点齿轮图标选 <b>网页应用</b>。</li>
+          <li>执行身份选 <b>我</b>；谁可以访问选 <b>任何人</b>。点「部署」，按提示授权（选你的账号 → <b>高级</b> → <b>转至……（不安全）</b> → <b>允许</b>）。</li>
+          <li>复制「网页应用」网址（以 <code>/exec</code> 结尾），贴到「设置 → 3. 语音服务」，点 <b>保存并测试</b>。</li>
+        </ol>
+        <p class="hint">想分享给同事，把这个网址给对方，让他按「方式一」设置即可，用量会算在你的额度里。</p>
+        <div class="row" style="margin-top:14px;">
+          <div class="section-title" style="margin:0;">Apps Script 代码（AzureProxy.gs）</div>
+          <div class="spacer"></div>
+          <button id="btnCopyAzGs" class="btn ok" type="button" disabled>复制代码</button>
+        </div>
+        <pre id="azGsCode" class="code">正在加载代码…</pre>
+      </details>
+
+      <details>
+        <summary>常见问题</summary>
+        <dl class="faq">
+          <dt>测试时提示「还没设置 AZURE_SPEECH_KEY」</dt>
+          <dd>回到 Apps Script 的「项目设置 → 脚本属性」检查两项名字有没有拼错，然后点 <b>部署 → 管理部署 → ✏️ 编辑 → 版本：新版本 → 部署</b>。</dd>
+          <dt>提示「Azure 返回 401」</dt>
+          <dd>密钥或区域不对。确认 KEY 1 复制完整，区域填的是 <code>southeastasia</code>。</dd>
+          <dt>提示要登录 Google，或「无法打开文件」</dt>
+          <dd>部署时「谁可以访问」没有选「任何人」。重新部署一次。</dd>
+          <dt>学生要设置什么吗？</dt>
+          <dd>不用。你发布的作业链接会带上你的语音服务网址，学生打开链接就用你的额度。设置之前发布的旧链接，还是用网站默认的额度。</dd>
+          <dt>想改回网站默认额度？</dt>
+          <dd>把网址栏清空，点「保存并测试」。</dd>
+        </dl>
+      </details>
+    </div>
+  </dialog>
+
+  <script src="js/utils.js?v=20261128m"></script>
+  <script src="js/db.js?v=20261128m"></script>
+  <script src="js/state.js?v=20261128m"></script>
+  <script src="js/polyphone.js?v=20261128m"></script>
+  <script src="js/common-chars.js?v=20261128m"></script>
+  <script src="js/pinyin.js?v=20261128m"></script>
+  <script src="js/demo.js?v=20261128m"></script>
+  <script src="js/audio-list.js?v=20261128m"></script>
+  <script src="js/config.js?v=20261128m"></script>
+  <script src="js/sheet-api.js?v=20261128m"></script>
+  <script src="js/assignment-link.js?v=20261128m"></script>
+  <script src="js/score.js?v=20261128m"></script>
+  <script src="js/score-ui.js?v=20261128m"></script>
+  <script src="js/azure.js?v=20261128m"></script>
+  <script src="js/recorder.js?v=20261128m"></script>
+  <script src="js/main.js?v=20261128m"></script>
+  <script src="js/vendor/qrcode.js?v=20261128m"></script>
+  <script src="js/qr.js?v=20261128m"></script>
+  <script src="js/admin.js?v=20261128m"></script>
 </body>
 </html>
 

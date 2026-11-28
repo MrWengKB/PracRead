@@ -25,16 +25,23 @@ function practiceBaseUrl(){
 function buildSheetLink(id, apiUrl){
   let u = practiceBaseUrl() + "?a=" + encodeURIComponent(id);
   if(apiUrl && apiUrl !== configSheetUrl()) u += "&api=" + encodeURIComponent(apiUrl);
+  const az = ownAzureUrl();   // 老师用自己的语音服务额度时，学生也用它
+  if(az) u += "&az=" + encodeURIComponent(az);
   return u;
 }
 
 function buildOfflineLink(title, text){
-  return practiceBaseUrl() + "#p=" + b64urlEncode(JSON.stringify({ t: title, x: text }));
+  const o = { t: title, x: text };
+  const az = ownAzureUrl();
+  if(az) o.az = az;
+  return practiceBaseUrl() + "#p=" + b64urlEncode(JSON.stringify(o));
 }
 
 function parseAssignmentLink(){
   const q = new URLSearchParams(location.search);
   const id = (q.get("a") || "").trim();
+  const az = (q.get("az") || "").trim();
+  if(isValidSheetUrl(az)) azureLinkUrl = az;
   if(id){
     const api = (q.get("api") || "").trim();
     return { mode: "sheet", id, api: isValidSheetUrl(api) ? api : configSheetUrl() };
@@ -43,6 +50,7 @@ function parseAssignmentLink(){
   if(m){
     try{
       const o = JSON.parse(b64urlDecode(m[1]));
+      if(o && isValidSheetUrl(o.az)) azureLinkUrl = o.az;
       if(o && typeof o.x === "string" && o.x.trim()) return { mode: "offline", title: String(o.t || ""), text: o.x };
     }catch(_){}
   }

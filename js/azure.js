@@ -2,8 +2,16 @@
 // 录音 -> 16kHz 单声道 WAV -> 发给自己的代理（worker/azure-proxy.js）-> Azure 新加坡区域。
 // 密钥只放在代理里，不会出现在网页中。
 
-function cfProxyUrl(){ return (typeof AZURE_PROXY_URL === "string" ? AZURE_PROXY_URL : "").trim().replace(/\/+$/, ""); }
-function gasProxyUrl(){ return (typeof AZURE_GAS_URL === "string" ? AZURE_GAS_URL : "").trim(); }
+// 语音服务网址的优先级：作业链接里带的（发布老师自己的额度） > 本机设置里填的 > 网站默认（js/config.js）
+const AZURE_URL_KEY = "pracread.azureUrl";
+function ownAzureUrl(){
+  const u = (typeof lsGet === "function" ? lsGet(AZURE_URL_KEY) : "").trim();
+  return isValidSheetUrl(u) ? u : "";
+}
+function customAzureUrl(){ return isValidSheetUrl(azureLinkUrl) ? azureLinkUrl : ownAzureUrl(); }
+// 用了自己的语音服务时，就不再用网站默认的 Cloudflare 通道
+function cfProxyUrl(){ return customAzureUrl() ? "" : (typeof AZURE_PROXY_URL === "string" ? AZURE_PROXY_URL : "").trim().replace(/\/+$/, ""); }
+function gasProxyUrl(){ return customAzureUrl() || (typeof AZURE_GAS_URL === "string" ? AZURE_GAS_URL : "").trim(); }
 function azureEnabled(){ return !!(cfProxyUrl() || gasProxyUrl()); }
 
 // 备用通道：Google Apps Script（apps-script/AzureProxy.gs）

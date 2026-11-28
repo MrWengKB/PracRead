@@ -75,6 +75,7 @@ let classCache = null;
 function openSettings(){
   $("#setSheetUrl").value = lsGet(SHEET_URL_KEY) || configSheetUrl();
   $("#setKey").value = teacherKey();
+  $("#setAzureUrl").value = lsGet(AZURE_URL_KEY);
   showView("settings");
   if(teacherReady()) loadClasses();
 }
@@ -442,5 +443,52 @@ $("#howToDlg").addEventListener("click", (e)=>{ if(e.target === e.currentTarget)
 $("#btnCopyGs").addEventListener("click", async ()=>{
   const b = $("#btnCopyGs");
   b.textContent = (await copyText(gsCode)) ? "已复制 ✓" : "复制失败，请手动全选复制";
+  setTimeout(()=> b.textContent = "复制代码", 2000);
+});
+
+// ---------- 自己的语音服务（Azure 额度） ----------
+async function saveAzureSettings(){
+  const url = $("#setAzureUrl").value.trim();
+  if(url && !isValidSheetUrl(url)){
+    setMsg("#azureMsg", "网址格式不对。应该是 https://script.google.com/macros/s/……/exec（Apps Script「部署」后复制的「网页应用」网址）。", "err");
+    return;
+  }
+  lsSet(AZURE_URL_KEY, url);
+  if(!url){ setMsg("#azureMsg", "已清空，改用网站默认额度。", ""); return; }
+  setMsg("#azureMsg", "正在测试…");
+  try{
+    const r = await fetch(url + "?action=ping", { redirect: "follow" });
+    const d = JSON.parse(await r.text());
+    if(d.service !== "pracread-azure-gas") throw new Error("这个网址不是语音服务（AzureProxy.gs）。是不是填成了成绩表的网址？");
+    if(!d.ok) throw new Error("连上了，但 Apps Script 里还没设置 AZURE_SPEECH_KEY / AZURE_SPEECH_REGION。");
+    await gasAzureCall({ action: "tts", items: [["测试"]] });
+    setMsg("#azureMsg", "✓ 设置成功。之后发布的作业，学生都会用你的额度。", "ok");
+  }catch(e){
+    setMsg("#azureMsg", "测试失败：" + (e && e.message ? e.message : e) + "\n网址已保存，但在修好之前评分和示范朗读会出错。也可以清空网址改回网站默认额度。", "err");
+  }
+}
+$("#btnSaveAzure").addEventListener("click", saveAzureSettings);
+
+let azGsCode = "";
+async function openAzureHow(){
+  const dlg = $("#azureHowDlg");
+  if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  if(azGsCode) return;
+  try{
+    const resp = await fetch("apps-script/AzureProxy.gs", { cache: "no-cache" });
+    if(!resp.ok) throw new Error(resp.status);
+    azGsCode = await resp.text();
+    $("#azGsCode").textContent = azGsCode;
+    $("#btnCopyAzGs").disabled = false;
+  }catch(e){
+    $("#azGsCode").textContent = "代码加载失败，请到 GitHub 仓库的 apps-script/AzureProxy.gs 复制。";
+  }
+}
+$("#btnAzureHow").addEventListener("click", openAzureHow);
+$("#btnAzureHowClose").addEventListener("click", ()=> $("#azureHowDlg").close());
+$("#azureHowDlg").addEventListener("click", (e)=>{ if(e.target === e.currentTarget) e.currentTarget.close(); });
+$("#btnCopyAzGs").addEventListener("click", async ()=>{
+  const b = $("#btnCopyAzGs");
+  b.textContent = (await copyText(azGsCode)) ? "已复制 ✓" : "复制失败，请手动全选复制";
   setTimeout(()=> b.textContent = "复制代码", 2000);
 });
