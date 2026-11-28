@@ -37,13 +37,13 @@ function renderTextWithPinyin(text, show){
   function makeChar(ch){
     const py = pys ? pys[i] : (pinyin ? pinyin(ch, { toneType: "symbol" }) : "");
     const span = document.createElement("span");
-    span.className = "zh";
+    span.className = "zh" + (show ? "" : " pyoff");
     span.setAttribute("role", "button");
     span.tabIndex = 0;
     span.dataset.py = (py || "").trim();
 
     const pyEl = document.createElement("span");
-    pyEl.className = "py" + (show ? "" : " hidden");
+    pyEl.className = "py" + (show ? "" : " py-off");
     pyEl.textContent = (py || "").replace(/\s+/g," ");
 
     const hzEl = document.createElement("span");
@@ -143,7 +143,7 @@ function onCharTap(zh){
   const pyEl = zh.querySelector(".py");
   const hzEl = zh.querySelector(".hz");
   // When pinyin display is off, tapping toggles this character's pinyin.
-  if (pyEl && pyEl.classList.contains("hidden")){
+  if (pyEl && pyEl.classList.contains("py-off")){
     zh.classList.toggle("reveal");
   }
   zh.classList.remove("tapped");
