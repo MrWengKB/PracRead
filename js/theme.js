@@ -3,10 +3,12 @@
 // 本文件放在 <head> 里尽早执行，避免页面先闪一下默认样式。
 (function(){
   const THEMES = ["dark", "light", "color"];
-  const key = "pracread.theme." + (/practice\.html$/.test(location.pathname) ? "student" : "teacher");
-  function get(){ try{ return localStorage.getItem(key) || "dark"; }catch(_){ return "dark"; } }
+  const isStudent = /practice\.html$/.test(location.pathname);
+  const key = "pracread.theme." + (isStudent ? "student" : "teacher");
+  const DEFAULT = isStudent ? "color" : "dark";   // 没有记录时：学生页多彩，老师页黑
+  function get(){ try{ return localStorage.getItem(key) || DEFAULT; }catch(_){ return DEFAULT; } }
   function apply(t){
-    if (!THEMES.includes(t)) t = "dark";
+    if (!THEMES.includes(t)) t = DEFAULT;
     if (t === "dark") document.documentElement.removeAttribute("data-theme");
     else document.documentElement.setAttribute("data-theme", t);
     const m = document.querySelector('meta[name="color-scheme"]');
