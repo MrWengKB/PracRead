@@ -22,6 +22,7 @@ function renderTextWithPinyin(text, show){
       span.className = "zh";
       span.setAttribute("role", "button");
       span.tabIndex = 0;
+      span.dataset.py = (py || "").trim();
 
       const pyEl = document.createElement("span");
       pyEl.className = "py" + (show ? "" : " hidden");
@@ -78,6 +79,30 @@ const CharSpeech = (() => {
   return { speak, supported: !!synth };
 })();
 
+// A single character spoken alone gets its default reading. For a polyphonic
+// character whose reading in context differs (e.g. 银行 → háng), speak a
+// same-sounding common character that has only that one reading instead.
+const SoundAlike = (() => {
+  let index = null; // reading (tone marks) -> first single-reading common char
+  function build(){
+    index = new Map();
+    const { pinyin } = window.pinyinPro || {};
+    if (!pinyin || typeof COMMON_CHARS !== "string") return;
+    for (const c of COMMON_CHARS){
+      const all = pinyin(c, { multiple: true, type: "array", toneType: "symbol" });
+      if (all.length === 1 && !index.has(all[0])) index.set(all[0], c);
+    }
+  }
+  function forReading(ch, reading){
+    const { pinyin } = window.pinyinPro || {};
+    if (!pinyin || !reading) return ch;
+    if (pinyin(ch, { toneType: "symbol" }) === reading) return ch; // default already right
+    if (!index) build();
+    return index.get(reading) || ch;
+  }
+  return { forReading };
+})();
+
 function onCharTap(zh){
   const pyEl = zh.querySelector(".py");
   const hzEl = zh.querySelector(".hz");
@@ -88,7 +113,8 @@ function onCharTap(zh){
   zh.classList.remove("tapped");
   void zh.offsetWidth; // restart flash animation
   zh.classList.add("tapped");
-  CharSpeech.speak(hzEl ? hzEl.textContent : "");
+  const ch = hzEl ? hzEl.textContent : "";
+  CharSpeech.speak(SoundAlike.forReading(ch, zh.dataset.py));
 }
 
 (function bindCharTap(){
