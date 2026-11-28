@@ -377,3 +377,7 @@ dialog.dlg{ background-color: #12141b; color: #e9edf3; }
 .zh.speaking{ background: rgba(120,170,255,.22); }
 .zh.speaking .hz{ color:#fff; }
 label.check{ display:flex; align-items:center; gap:8px; font-weight:400; cursor:pointer; }
+
+.foot-link{ text-align:center; margin:18px 0 6px; font-size:12px; }
+.foot-link a{ color:var(--muted); opacity:.7; text-decoration:none; }
+.foot-link a:hover{ opacity:1; text-decoration:underline; }
