@@ -251,7 +251,7 @@ async function openPublish(){
   publishText = parsed.text;
   pubOverrides = parsed.overrides;
   $("#pubDemo").checked = parsed.demo || lsGet("pracread.pubDemo") !== "0";
-  $("#pubDemoField").classList.toggle("hidden", !(typeof AZURE_PROXY_URL === "string" && AZURE_PROXY_URL.trim()));
+  $("#pubDemoField").classList.toggle("hidden", !azureEnabled());
   renderPolyCheck();
   const firstLine = publishText.split("\n")[0].replace(/\s+/g, " ");
   $("#pubTitle").value = firstLine.slice(0, 16) + (firstLine.length > 16 ? "…" : "");
