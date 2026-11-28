@@ -80,16 +80,18 @@ showView("input");
 setButtons({rec:true, stop:false, save:false});
 
 // ---------- 示例短文 ----------
-const SAMPLE_TEXTS = [
-  "春天来了，小草从地里钻出来，柳树长出了嫩绿的叶子。小朋友们在公园里放风筝，风筝飞得又高又远。大家都觉得很快乐。",
-  "星期天，我和爸爸一起去银行办事。路上我们看见一位老奶奶提着很重的袋子，爸爸马上走过去帮她。老奶奶笑着说：“谢谢你们！”",
-  "我的好朋友叫小明。他长得高高的，最喜欢音乐和画画。每天放学后，我们一起做作业，还常常互相帮助。我觉得有他做朋友真好。"
-];
-let sampleIdx = -1;
+const SAMPLE_TEXT = `星期天，天气很好。早上，爸爸妈妈带我和弟弟去公园玩。
+
+公园里有红花，有青草，还有一条小河。河水很干净，小鱼在水中游来游去。弟弟看见了，高兴地叫：“妈妈，你看，鱼！”天上的小鸟也一边飞，一边唱歌。
+
+中午，我们坐在大石头上吃饭。妈妈拿出了面包、鸡蛋和西瓜。我吃了两个鸡蛋，弟弟吃了好多西瓜，小脸都红了。
+
+下午，我和弟弟在草地上跑来跑去，还和一只小白狗玩球。小狗跑起来可快了，我们都在后面跑。爸爸妈妈坐在一边看我们玩。
+
+晚上回到家，弟弟说：“今天我好开心！”我笑了，说：“下个星期天，我们再去公园玩，好吗？”`;
 $("#btnSample").addEventListener("click", ()=>{
   const ta = $("#inputText");
   const cur = ta.value.trim();
-  if(cur && !SAMPLE_TEXTS.includes(cur) && !confirm("要用示例短文替换输入框里现在的文字吗？")) return;
-  sampleIdx = (sampleIdx + 1) % SAMPLE_TEXTS.length;
-  ta.value = SAMPLE_TEXTS[sampleIdx];
+  if(cur && cur !== SAMPLE_TEXT && !confirm("要用示例短文替换输入框里现在的文字吗？")) return;
+  ta.value = SAMPLE_TEXT;
 });
