@@ -253,7 +253,7 @@ audio{ width: 100%; max-width: 340px; }
 .item .spacer{ flex:1; }
 
 /* Simple navigation */
-.navbtns{ display:flex; gap:10px; }
+.navbtns{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
 .hidden{ display:none !important; }
 
 @media (max-width: 720px){
@@ -388,3 +388,112 @@ label.check{ display:flex; align-items:center; gap:8px; font-weight:400; cursor:
 .guide details[open] summary{ margin-bottom: 8px; }
 .faq dt{ font-weight:600; margin-top:8px; }
 .faq dd{ margin: 2px 0 0 0; color: var(--muted); font-size:14px; }
+
+/* ======================================================================
+   样式切换：黑（默认，上面的样式）/ 白 / 多彩
+   <html data-theme="light|color">，由 js/theme.js 设置。老师页和学生页分开记住。
+   ====================================================================== */
+.theme-sel{ min-width:0; width:auto; padding: 6px 10px; font-size: 14px; border-radius: 10px; }
+.topbar .theme-wrap{ display:flex; align-items:center; gap:6px; color: var(--muted); font-size: 13px; }
+
+/* ---------- 白 & 多彩：共用的浅色基础 ---------- */
+:root[data-theme="light"], :root[data-theme="color"]{
+  color-scheme: light;
+  --bg:#f4f5f7;
+  --panel:#ffffff;
+  --panel2:#f7f8fa;
+  --text:#1b1f27;
+  --muted:#5b6472;
+  --border: rgba(0,0,0,.14);
+  --accent:#1f6feb;
+  --danger:#d1243f;
+  --ok:#15803d;
+  --warn:#b45309;
+  --shadow: 0 6px 20px rgba(15,23,42,.08);
+}
+:root[data-theme="light"] body, :root[data-theme="color"] body{ background: var(--bg); }
+:root[data-theme="light"] .card, :root[data-theme="color"] .card{ background: var(--panel); }
+:root[data-theme="light"] .card-hd, :root[data-theme="color"] .card-hd{ background: var(--panel2); }
+:root[data-theme="light"] textarea,
+:root[data-theme="light"] .input, :root[data-theme="light"] .select,
+:root[data-theme="light"] .display,
+:root[data-theme="color"] textarea,
+:root[data-theme="color"] .input, :root[data-theme="color"] .select,
+:root[data-theme="color"] .display{ background:#fff; color: var(--text); }
+:root[data-theme="light"] textarea::placeholder, :root[data-theme="color"] textarea::placeholder{ color:#9aa3af; }
+:root[data-theme="light"] .recbox, :root[data-theme="light"] .scorebox, :root[data-theme="light"] .item, :root[data-theme="light"] .poly-list,
+:root[data-theme="color"] .recbox, :root[data-theme="color"] .scorebox, :root[data-theme="color"] .item, :root[data-theme="color"] .poly-list{ background: rgba(0,0,0,.025); }
+:root[data-theme="light"] .btn, :root[data-theme="color"] .btn{ background:#fff; color: var(--text); }
+:root[data-theme="light"] .btn:hover, :root[data-theme="color"] .btn:hover{ background:#f0f2f5; border-color: rgba(0,0,0,.22); }
+:root[data-theme="light"] .btn.primary{ background: rgba(31,111,235,.10); border-color: rgba(31,111,235,.40); }
+:root[data-theme="light"] .btn.ok{ background: rgba(21,128,61,.09); border-color: rgba(21,128,61,.35); }
+:root[data-theme="light"] .btn.danger{ background: rgba(209,36,63,.08); border-color: rgba(209,36,63,.35); }
+:root[data-theme="light"] .switch, :root[data-theme="color"] .switch{ background: rgba(0,0,0,.12); }
+:root[data-theme="light"] .knob, :root[data-theme="color"] .knob{ background:#fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+:root[data-theme="light"] .switch.on{ background: var(--accent); border-color: var(--accent); }
+:root[data-theme="light"] .meter, :root[data-theme="color"] .meter{ background: rgba(0,0,0,.08); }
+:root[data-theme="light"] .status, :root[data-theme="color"] .status{ color: var(--muted); }
+:root[data-theme="light"] .chip, :root[data-theme="color"] .chip{ background:#fff; }
+:root[data-theme="light"] code, :root[data-theme="color"] code{ background: rgba(0,0,0,.06); }
+:root[data-theme="light"] .select option, :root[data-theme="color"] .select option{ background:#fff; color: var(--text); }
+
+/* 拼音、点字、示范朗读高亮：在浅色背景上换成看得清的颜色 */
+:root[data-theme="light"] .py, :root[data-theme="color"] .py{ color:#6b7280; }
+:root[data-theme="light"] .zh:hover, :root[data-theme="color"] .zh:hover{ background: rgba(0,0,0,.05); }
+:root[data-theme="light"] .zh.reveal .py.py-off,
+:root[data-theme="color"] .zh.reveal .py.py-off{ color:#c2410c; background:#fff4e5; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+:root[data-theme="light"] .zh.speaking, :root[data-theme="color"] .zh.speaking{ background: rgba(31,111,235,.14); }
+:root[data-theme="light"] .zh.speaking .hz, :root[data-theme="color"] .zh.speaking .hz{ color:#0b3a8c; }
+
+/* 评分颜色：浅色背景上加深边框和文字 */
+:root[data-theme="light"] .sc.ok, :root[data-theme="color"] .sc.ok{ background: rgba(22,163,74,.12); border-color: rgba(22,163,74,.45); }
+:root[data-theme="light"] .sc.tone, :root[data-theme="color"] .sc.tone{ background: rgba(234,179,8,.18); border-color: rgba(202,138,4,.55); }
+:root[data-theme="light"] .sc.wrong, :root[data-theme="color"] .sc.wrong{ background: rgba(220,38,38,.12); border-color: rgba(220,38,38,.5); }
+:root[data-theme="light"] .sc.missing, :root[data-theme="color"] .sc.missing{ background: rgba(0,0,0,.03); border-color: rgba(0,0,0,.3); }
+:root[data-theme="light"] .sc.extra, :root[data-theme="color"] .sc.extra{ background: rgba(37,99,235,.10); border-color: rgba(37,99,235,.4); }
+
+/* 原来是黄字的提醒：浅色背景上改成深橙色 */
+:root[data-theme="light"] .msg.err, :root[data-theme="light"] .submit-msg.warn, :root[data-theme="light"] .steps .warn,
+:root[data-theme="light"] .poly-warn, :root[data-theme="light"] .poly-ctx b,
+:root[data-theme="color"] .msg.err, :root[data-theme="color"] .submit-msg.warn, :root[data-theme="color"] .steps .warn,
+:root[data-theme="color"] .poly-warn, :root[data-theme="color"] .poly-ctx b{ color: var(--warn); }
+:root[data-theme="light"] .poly-row.changed, :root[data-theme="color"] .poly-row.changed{ background: rgba(245,158,11,.14); }
+
+/* 弹窗（上面为 Android Chrome 写死了深色，这里覆盖） */
+:root[data-theme="light"] dialog.dlg, :root[data-theme="color"] dialog.dlg{ background-color:#fff; color: var(--text); }
+:root[data-theme="light"] .dlg-hd, :root[data-theme="color"] .dlg-hd{ background:#fff; }
+:root[data-theme="light"] .dlg::backdrop, :root[data-theme="color"] .dlg::backdrop{ background: rgba(15,23,42,.45); }
+:root[data-theme="light"] .dlg .btn, :root[data-theme="color"] .dlg .btn{ background-color:#fff; color: var(--text); }
+:root[data-theme="light"] .dlg .btn.ok, :root[data-theme="color"] .dlg .btn.ok{ background-color:#e8f7ee; color: var(--text); }
+:root[data-theme="light"] .dlg .code, :root[data-theme="light"] .code,
+:root[data-theme="color"] .dlg .code, :root[data-theme="color"] .code{ background-color:#f6f8fa; color: var(--text); }
+
+/* ---------- 多彩：框外浅蓝，按钮彩色 ---------- */
+:root[data-theme="color"]{
+  --bg:#cfe5ff;
+  --panel:#e8f3ff;
+  --panel2:#d6eaff;
+  --border: rgba(30,64,175,.18);
+}
+:root[data-theme="color"] body{
+  background: linear-gradient(160deg, #cfe5ff 0%, #dcecff 45%, #e6e0ff 100%) fixed;
+}
+:root[data-theme="color"] .card-hd{ background: var(--panel2); }
+:root[data-theme="color"] .recbox, :root[data-theme="color"] .scorebox, :root[data-theme="color"] .item,
+:root[data-theme="color"] .poly-list{ background: rgba(255,255,255,.55); }
+:root[data-theme="color"] .btn{ background:#7c3aed; border-color:#6d28d9; color:#fff; }
+:root[data-theme="color"] .btn:hover{ background:#6d28d9; border-color:#5b21b6; }
+:root[data-theme="color"] .btn.primary{ background:#2563eb; border-color:#1d4ed8; color:#fff; }
+:root[data-theme="color"] .btn.primary:hover{ background:#1d4ed8; }
+:root[data-theme="color"] .btn.ok{ background:#16a34a; border-color:#15803d; color:#fff; }
+:root[data-theme="color"] .btn.ok:hover{ background:#15803d; }
+:root[data-theme="color"] .btn.danger{ background:#e11d48; border-color:#be123c; color:#fff; }
+:root[data-theme="color"] .btn.danger:hover{ background:#be123c; }
+:root[data-theme="color"] .btn:disabled{ opacity:.45; cursor:not-allowed; }
+:root[data-theme="color"] .dlg .btn{ background-color:#7c3aed; color:#fff; }
+:root[data-theme="color"] .dlg .btn.ok{ background-color:#16a34a; color:#fff; }
+:root[data-theme="color"] .switch.on{ background:#ec4899; border-color:#db2777; }
+:root[data-theme="color"] .bar{ background: linear-gradient(90deg, #22c55e, #3b82f6, #a855f7); }
+:root[data-theme="color"] .chip{ background:#fff7ed; border-color:#fdba74; }
+:root[data-theme="color"] .title{ color:#1e3a8a; }
+:root[data-theme="color"] .theme-sel{ background:#fff; }
