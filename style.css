@@ -175,12 +175,9 @@ textarea::placeholder{ color: rgba(167,176,192,.7); }
   color: var(--text);
 }
 .py.py-off{ visibility:hidden; }
-/* Pinyin off: hidden pinyin floats above its character without taking width,
-   so characters of one word sit close together. */
-.zh.pyoff{ position:relative; padding-top:40px; }
-.zh.pyoff .py{ position:absolute; top:0; left:50%; transform:translate(-50%,4px); white-space:nowrap; z-index:1; }
-.word{ display:inline-flex; align-items:flex-end; white-space:nowrap; margin: 0 12px; vertical-align: bottom; }
-.word .zh{ margin-left:0; margin-right:0; }
+/* Pinyin off: tapped pinyin floats above its character without taking width. */
+.zh.pyoff{ position:relative; }
+.zh.pyoff .py{ position:absolute; bottom:100%; left:50%; transform:translate(-50%,6px); white-space:nowrap; z-index:1; min-height:0; }
 .zh{ cursor:pointer; border-radius:8px; -webkit-tap-highlight-color: transparent; }
 .zh:hover{ background: rgba(255,255,255,.06); }
 .zh:focus-visible{ outline: 2px solid rgba(120,170,255,.6); outline-offset: 1px; }

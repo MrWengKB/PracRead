@@ -1,22 +1,4 @@
 // ---------- Pinyin rendering ----------
-// Split text into words. Prefer the browser's dictionary-based segmenter;
-// fall back to pinyin-pro's segmenter, then to single characters.
-function segmentWords(text){
-  try{
-    if (window.Intl && Intl.Segmenter){
-      return Array.from(new Intl.Segmenter("zh", { granularity: "word" }).segment(text), s => s.segment);
-    }
-  }catch(e){}
-  try{
-    const pp = window.pinyinPro;
-    if (pp && pp.segment && pp.OutputFormat){
-      const segs = pp.segment(text, { format: pp.OutputFormat.ZhSegment });
-      if (Array.isArray(segs) && segs.join("") === text) return segs;
-    }
-  }catch(e){}
-  return Array.from(text);
-}
-
 function renderTextWithPinyin(text, show){
   // Prefer whole-text conversion (type:'all') so polyphonic characters get
   // context-aware readings; it returns one item per original character.
@@ -55,26 +37,10 @@ function renderTextWithPinyin(text, show){
     return span;
   }
 
-  // Lay out by word: characters of one word stay together on a line, and
-  // trailing punctuation sticks to the word before it (never starts a line).
-  const segs = [];
-  for (const seg of segmentWords(text || "")){
-    const isPunct = !/\s/.test(seg) && !Array.from(seg).some(isChineseChar) && !/[\p{L}\p{N}]/u.test(seg);
-    if (isPunct && segs.length && Array.from(segs[segs.length-1]).some(isChineseChar)) segs[segs.length-1] += seg;
-    else segs.push(seg);
-  }
-  for (const seg of segs){
-    const segChars = Array.from(seg);
-    const zhCount = segChars.filter(isChineseChar).length;
-    const group = zhCount > 0 && segChars.length > 1;
-    const parent = group ? document.createElement("span") : frag;
-    if (group) parent.className = "word";
-    for (const ch of segChars){
-      // keep punctuation / whitespace as-is
-      parent.appendChild(isChineseChar(ch) ? makeChar(ch) : document.createTextNode(ch));
-      i++;
-    }
-    if (parent !== frag) frag.appendChild(parent);
+  for (const ch of chars){
+    // keep punctuation / whitespace as-is
+    frag.appendChild(isChineseChar(ch) ? makeChar(ch) : document.createTextNode(ch));
+    i++;
   }
 
   const box = $("#display");
@@ -144,7 +110,9 @@ function onCharTap(zh){
   const hzEl = zh.querySelector(".hz");
   // When pinyin display is off, tapping toggles this character's pinyin.
   if (pyEl && pyEl.classList.contains("py-off")){
-    zh.classList.toggle("reveal");
+    zh.classList.add("reveal");
+    clearTimeout(zh._revealTimer);
+    zh._revealTimer = setTimeout(() => zh.classList.remove("reveal"), 1500);
   }
   zh.classList.remove("tapped");
   void zh.offsetWidth; // restart flash animation
