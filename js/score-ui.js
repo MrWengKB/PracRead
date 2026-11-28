@@ -38,7 +38,7 @@ function renderCharScore(targetText, heardText){
     $("#scoreSummary").textContent = "拼音库未加载，无法评分。";
     return null;
   }
-  const r = ReadScore.alignAndScore(targetText, heardText, pinyin);
+  const r = ReadScore.alignAndScore(targetText, heardText, pinyin, typeof pyOverrides === "object" ? pyOverrides : null);
   $("#scoreSummary").textContent =
     `共 ${r.total} 字：读对 ${r.ok}，声调可疑 ${r.tone}，读错 ${r.wrong}，漏读 ${r.missing}，多读 ${r.extra}`;
 

@@ -1,17 +1,11 @@
 // ---------- Pinyin rendering ----------
-function renderTextWithPinyin(text, show){
-  // Prefer whole-text conversion (type:'all') so polyphonic characters get
-  // context-aware readings; it returns one item per original character.
-  // Fall back to per-character conversion if that is unavailable.
+function renderTextWithPinyin(text, show, overrides){
+  // Context-aware readings (polyphonic characters judged from the whole
+  // text), with any readings the teacher corrected taking precedence.
   const { pinyin } = window.pinyinPro || {};
   const chars = Array.from(text || "");
-  let pys = null;
-  if (pinyin){
-    try{
-      const all = pinyin(text, { type: "all", toneType: "symbol" });
-      if (Array.isArray(all) && all.length === chars.length) pys = all.map(o => o && o.pinyin || "");
-    }catch(e){ pys = null; }
-  }
+  const pys = contextReadings(text || "");
+  if (overrides) for (const k in overrides) pys[k] = overrides[k];
 
   const frag = document.createDocumentFragment();
   let i = 0;

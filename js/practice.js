@@ -38,12 +38,15 @@ async function loadAssignment(){
     }
   }
 
-  currentText = hw.text;
+  // 去掉老师核查多音字时加的读音标注
+  const parsed = parseMarkedText(hw.text);
+  currentText = parsed.text;
+  pyOverrides = parsed.overrides;
   document.title = (hw.title || "朗读作业") + " · 朗读练习";
   $("#hwTitle").textContent = hw.title || "朗读作业";
   $("#viewLoading").classList.add("hidden");
   $("#viewPractice").classList.remove("hidden");
-  renderTextWithPinyin(currentText, showPinyin);
+  renderTextWithPinyin(currentText, showPinyin, pyOverrides);
 
   if(hw.mode === "sheet"){
     $("#hwClass").textContent = hw.className ? "班级：" + hw.className : "";
@@ -99,7 +102,7 @@ $("#togglePinyin").addEventListener("click", ()=>{
   const sw = $("#togglePinyin");
   sw.classList.toggle("on", showPinyin);
   sw.setAttribute("aria-checked", String(showPinyin));
-  renderTextWithPinyin(currentText, showPinyin);
+  renderTextWithPinyin(currentText, showPinyin, pyOverrides);
 });
 
 $("#btnRec").addEventListener("click", ()=>{

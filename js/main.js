@@ -21,9 +21,11 @@ $("#btnGenerate").addEventListener("click", async ()=>{
     alert("请输入要朗读的文本。");
     return;
   }
-  currentText = cleaned;
+  const parsed = parseMarkedText(cleaned);
+  currentText = parsed.text;
+  pyOverrides = parsed.overrides;
   showView("practice");
-  renderTextWithPinyin(currentText, showPinyin);
+  renderTextWithPinyin(currentText, showPinyin, pyOverrides);
   clearScore();
   await refreshAudioList();
 });
@@ -46,7 +48,7 @@ $("#btnBack").addEventListener("click", ()=>{
   setButtons({rec:true, stop:false, save:false});
   setStatus("状态：未录音");
 
-  $("#inputText").value = currentText || $("#inputText").value;
+  $("#inputText").value = currentText ? buildMarkedText(currentText, pyOverrides) : $("#inputText").value;
   showView("input");
 });
 
@@ -55,7 +57,7 @@ $("#togglePinyin").addEventListener("click", ()=>{
   const sw = $("#togglePinyin");
   sw.classList.toggle("on", showPinyin);
   sw.setAttribute("aria-checked", String(showPinyin));
-  renderTextWithPinyin(currentText, showPinyin);
+  renderTextWithPinyin(currentText, showPinyin, pyOverrides);
 });
 
 $("#btnRec").addEventListener("click", startRecording);

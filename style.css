@@ -360,3 +360,14 @@ dialog.dlg{ background-color: #12141b; color: #e9edf3; }
 .dlg .btn.ok{ background-color: #17342a; border-color: rgba(74,222,128,.45); color: #e9edf3; }
 .dlg .btn:disabled{ opacity: .6; }
 .dlg .code{ background-color: #0b0c10; color: #e9edf3; }
+
+/* 发布作业：多音字核查 */
+.poly-warn{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; color:#fbbf24; font-weight:600; }
+.poly-list{ display:flex; flex-direction:column; gap:6px; max-height: 420px; overflow:auto; padding: 8px; border:1px solid var(--border); border-radius:10px; background: rgba(0,0,0,.18); }
+.poly-row{ display:flex; align-items:center; gap:8px; padding:4px 6px; border-radius:8px; }
+.poly-row.changed{ background: rgba(251,191,36,.12); }
+.poly-ctx{ flex:1; min-width:0; font-size:18px; white-space:nowrap; overflow:hidden; }
+.poly-ctx b{ color:#fbbf24; font-size:22px; padding:0 2px; }
+.poly-sel{ flex:none; width:auto; min-width: 0; }
+.poly-say{ flex:none; }
+.poly-say{ padding: 4px 10px; }

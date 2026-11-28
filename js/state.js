@@ -1,6 +1,7 @@
 // ---------- App State ----------
 let currentText = "";
 let showPinyin = false;
+let pyOverrides = {};  // 老师核查后改过的多音字读音 { 字的位置: 读音 }
 
 // Recorder state
 let mediaStream = null;

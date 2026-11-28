@@ -3,13 +3,27 @@
 (function (root) {
   const isZh = (ch) => /[㐀-鿿豈-﫿]/.test(ch);
 
+  // 带声调符号的拼音 -> 数字声调（与 pinyin-pro 的 toneType:"num", v:true 一致），如 háng -> hang2
+  const TONE = { "ā":"a1","á":"a2","ǎ":"a3","à":"a4","ē":"e1","é":"e2","ě":"e3","è":"e4","ī":"i1","í":"i2","ǐ":"i3","ì":"i4",
+    "ō":"o1","ó":"o2","ǒ":"o3","ò":"o4","ū":"u1","ú":"u2","ǔ":"u3","ù":"u4","ǖ":"v1","ǘ":"v2","ǚ":"v3","ǜ":"v4" };
+  function symbolToNum(py) {
+    let tone = "0";
+    const base = String(py || "").toLowerCase().replace(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/g, (c) => { tone = TONE[c][1]; return TONE[c][0]; }).replace(/ü/g, "v");
+    return base + tone;
+  }
+
   // 文本 -> [{ch, py, base}]，py 带声调数字，base 去掉声调。整句转换以便多音字按上下文取音。
-  function toSyllables(text, pinyinFn) {
-    const chars = Array.from(text).filter(isZh);
+  // overrides：老师核查过的读音 { 字在全文中的位置: 带声调符号的拼音 }，优先使用。
+  function toSyllables(text, pinyinFn, overrides) {
+    const all = Array.from(text);
+    const idx = [];
+    all.forEach((ch, k) => { if (isZh(ch)) idx.push(k); });
+    const chars = idx.map((k) => all[k]);
     if (!chars.length) return [];
     const pys = pinyinFn(chars.join(""), { type: "array", toneType: "num", v: true });
     return chars.map((ch, i) => {
-      const py = (pys[i] || "").toLowerCase();
+      const ov = overrides && overrides[idx[i]];
+      const py = ov ? symbolToNum(ov) : (pys[i] || "").toLowerCase();
       return { ch, py, base: py.replace(/[0-9]/g, "") };
     });
   }
@@ -21,8 +35,8 @@
     return 1;
   }
 
-  function alignAndScore(targetText, heardText, pinyinFn) {
-    const T = toSyllables(targetText, pinyinFn);
+  function alignAndScore(targetText, heardText, pinyinFn, overrides) {
+    const T = toSyllables(targetText, pinyinFn, overrides);
     const H = toSyllables(heardText, pinyinFn);
     const n = T.length, m = H.length;
     const d = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
@@ -54,6 +68,6 @@
     return { perChar, ok, tone, wrong, missing, extra, total: n, accuracy, completeness };
   }
 
-  root.ReadScore = { alignAndScore, toSyllables, isZh };
+  root.ReadScore = { alignAndScore, toSyllables, symbolToNum, isZh };
   if (typeof module !== "undefined") module.exports = root.ReadScore;
 })(typeof window !== "undefined" ? window : globalThis);

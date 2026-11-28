@@ -176,15 +176,85 @@ async function loadClasses(){
 
 // ---------- 发布作业 ----------
 let publishText = "";
+let pubOverrides = {};   // 老师核查后改过的多音字读音 { 字的位置: 读音 }
+let pubPolys = [];
+
+function publishMarkedText(){ return buildMarkedText(publishText, pubOverrides); }
+
+function renderPolyCheck(){
+  const box = $("#polyBox");
+  pubPolys = findPolyphones(publishText);
+  box.classList.toggle("hidden", !pubPolys.length);
+  $("#polyList").classList.add("hidden");
+  $("#btnPolyCheck").textContent = "核查多音字";
+  updatePolySummary();
+  if(!pubPolys.length) return;
+
+  const chars = Array.from(publishText);
+  const list = $("#polyList");
+  list.innerHTML = "";
+  for(const p of pubPolys){
+    const row = document.createElement("div");
+    row.className = "poly-row";
+
+    const ctx = document.createElement("span");
+    ctx.className = "poly-ctx";
+    const a = Math.max(0, p.i - 3), b = Math.min(chars.length, p.i + 4);  // 前后各 3 个字
+    ctx.append(
+      chars.slice(a, p.i).join("").replace(/\s+/g, " "),
+      Object.assign(document.createElement("b"), { textContent: p.ch }),
+      chars.slice(p.i + 1, b).join("").replace(/\s+/g, " ")
+    );
+
+    const sel = document.createElement("select");
+    sel.className = "select poly-sel";
+    for(const o of p.options){
+      const op = document.createElement("option");
+      op.value = o;
+      op.textContent = o + (o === p.auto ? " · 自动" : "");
+      sel.appendChild(op);
+    }
+    sel.value = pubOverrides[p.i] || p.auto;
+    const mark = () => row.classList.toggle("changed", sel.value !== p.auto);
+    mark();
+    sel.addEventListener("change", () => {
+      if(sel.value === p.auto) delete pubOverrides[p.i];
+      else pubOverrides[p.i] = sel.value;
+      mark();
+      updatePolySummary();
+      CharSpeech.speak(SoundAlike.forReading(p.ch, sel.value));
+    });
+
+    const say = document.createElement("button");
+    say.type = "button";
+    say.className = "btn poly-say";
+    say.textContent = "🔊";
+    say.title = "听读音";
+    say.addEventListener("click", () => CharSpeech.speak(SoundAlike.forReading(p.ch, sel.value)));
+
+    row.append(ctx, sel, say);
+    list.appendChild(row);
+  }
+}
+
+function updatePolySummary(){
+  const changed = Object.keys(pubOverrides).length;
+  $("#polySummary").textContent = pubPolys.length
+    ? `共 ${pubPolys.length} 处多音字` + (changed ? `，已改 ${changed} 处` : "，读音是系统根据上下文自动判断的")
+    : "";
+}
 
 async function openPublish(){
   const text = ($("#inputText").value || "").replace(/\r\n/g, "\n").trim();
   if(!text){ alert("请先在输入框里输入要发布的篇章。"); return; }
-  publishText = text;
-  const firstLine = text.split("\n")[0].replace(/\s+/g, " ");
+  const parsed = parseMarkedText(text);
+  publishText = parsed.text;
+  pubOverrides = parsed.overrides;
+  renderPolyCheck();
+  const firstLine = publishText.split("\n")[0].replace(/\s+/g, " ");
   $("#pubTitle").value = firstLine.slice(0, 16) + (firstLine.length > 16 ? "…" : "");
-  const zh = Array.from(text).filter(isChineseChar).length;
-  $("#pubPreview").textContent = `共 ${zh} 个汉字：${text.slice(0, 60).replace(/\s+/g, " ")}${text.length > 60 ? "……" : ""}` +
+  const zh = Array.from(publishText).filter(isChineseChar).length;
+  $("#pubPreview").textContent = `共 ${zh} 个汉字：${publishText.slice(0, 60).replace(/\s+/g, " ")}${publishText.length > 60 ? "……" : ""}` +
     (zh > 220 ? "\n⚠ 篇章较长，一次朗读可能超过 60 秒（评分上限）。建议分成几段分别发布。" : "");
   $("#pubResult").classList.add("hidden");
   setMsg("#pubMsg", "");
@@ -235,7 +305,7 @@ async function doPublish(){
   btn.disabled = true;
   setMsg("#pubMsg", "正在发布…");
   try{
-    const d = await teacherCall({ action: "publish", title: $("#pubTitle").value.trim(), className, text: publishText });
+    const d = await teacherCall({ action: "publish", title: $("#pubTitle").value.trim(), className, text: publishMarkedText() });
     lsSet("pracread.lastClass", className);
     showLink(buildSheetLink(d.id, teacherSheetUrl()));
     setMsg("#pubMsg", "✓ 已发布。这份作业的成绩在 Google Sheet 的分页「" + (d.tab || className) + "」里（只列这个班的学生）。", "ok");
@@ -248,7 +318,7 @@ async function doPublish(){
 }
 
 function offlineLink(){
-  showLink(buildOfflineLink($("#pubTitle").value.trim(), publishText));
+  showLink(buildOfflineLink($("#pubTitle").value.trim(), publishMarkedText()));
   setMsg("#pubMsg", "这是不记成绩的链接：篇章直接包含在链接里，学生可以练习、看评分，但不选名字，成绩不会写入表格。", "");
 }
 
@@ -322,6 +392,11 @@ $("#btnSaveRoster").addEventListener("click", saveRoster);
 $("#btnLoadClasses").addEventListener("click", loadClasses);
 $("#btnPublish").addEventListener("click", openPublish);
 $("#btnDoPublish").addEventListener("click", doPublish);
+$("#btnPolyCheck").addEventListener("click", () => {
+  const list = $("#polyList");
+  const open = list.classList.toggle("hidden") === false;
+  $("#btnPolyCheck").textContent = open ? "收起" : "核查多音字";
+});
 $("#btnOfflineLink").addEventListener("click", offlineLink);
 $("#btnCopyLink").addEventListener("click", async ()=>{
   const b = $("#btnCopyLink");
