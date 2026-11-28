@@ -4,8 +4,13 @@
 //   AZURE_SPEECH_REGION  区域，新加坡用 southeastasia
 //   ALLOWED_ORIGIN       允许调用的网页来源，例如 https://mrwengkb.github.io（多个用英文逗号分隔）
 //
+//   AZURE_TTS_VOICE      （可选）示范朗读的声音，默认 zh-CN-XiaoxiaoNeural
+//
 // 网页 POST {代理网址}/assess，body 为 16kHz 单声道 WAV，
 // 头部 X-Reference-Text 为 encodeURIComponent(原文)。
+//
+// 示范朗读：GET {代理网址}/tts?q=<JSON>，JSON 为 [["一段文字"], ["行", "hang 2"], ...]，
+// 带第二项的是老师核查过读音的字，用 SSML <phoneme> 指定读音。返回 MP3，浏览器可缓存。
 
 const MAX_BYTES = 2_500_000; // 约 60 秒 16kHz 16bit 单声道 WAV
 
@@ -61,10 +66,13 @@ async function handle(request, env, origin, cors){
       ok: !!env.AZURE_SPEECH_KEY && !!env.AZURE_SPEECH_REGION && allowed.length > 0,
       hasKey: !!env.AZURE_SPEECH_KEY,
       region: env.AZURE_SPEECH_REGION || null,
-      allowedOrigin: allowed
+      allowedOrigin: allowed,
+      tts: true
     };
     return new Response(JSON.stringify(info, null, 2), { headers: { ...cors, "Content-Type": "application/json; charset=utf-8" } });
   }
+
+  if(request.method === "GET" && url.pathname === "/tts") return tts(url, env, origin, allowed, cors);
 
   if(request.method !== "POST" || url.pathname !== "/assess") return text("Not found", 404, cors);
   if(!allowed.includes(origin)) return text(`来源 ${origin || "(无)"} 不在 ALLOWED_ORIGIN（${allowed.join(", ") || "未设置"}）中`, 403, cors);
@@ -104,4 +112,53 @@ async function handle(request, env, origin, cors){
     return text(`Azure 返回 ${resp.status}${hint}：${body.slice(0, 300)}`, 502, cors);
   }
   return new Response(body, { status: 200, headers: { ...cors, "Content-Type": "application/json; charset=utf-8" } });
+}
+
+// ---------- 示范朗读（Azure 语音合成） ----------
+const MAX_TTS_CHARS = 300;
+
+function xmlEscape(s){
+  return String(s).replace(/[<>&"']/g, c => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;", "'": "&apos;" }[c]));
+}
+
+async function tts(url, env, origin, allowed, cors){
+  if(!allowed.includes(origin)) return text(`来源 ${origin || "(无)"} 不在 ALLOWED_ORIGIN（${allowed.join(", ") || "未设置"}）中`, 403, cors);
+  if(!env.AZURE_SPEECH_KEY || !env.AZURE_SPEECH_REGION){
+    return text("Worker 未配置 AZURE_SPEECH_KEY / AZURE_SPEECH_REGION", 500, cors);
+  }
+  let items;
+  try{ items = JSON.parse(url.searchParams.get("q") || ""); }catch(_){ items = null; }
+  if(!Array.isArray(items) || !items.length) return text("缺少要朗读的文字", 400, cors);
+
+  let body = "", total = 0;
+  for(const it of items){
+    if(!Array.isArray(it) || typeof it[0] !== "string") return text("格式不对", 400, cors);
+    const t = it[0];
+    total += t.length;
+    const ph = typeof it[1] === "string" && /^[a-z]{1,6} [1-5]$/.test(it[1]) ? it[1] : "";
+    body += ph ? `<phoneme alphabet="sapi" ph="${ph}">${xmlEscape(t)}</phoneme>` : xmlEscape(t);
+  }
+  if(!total || total > MAX_TTS_CHARS) return text(`文字为空或太长（每句最多 ${MAX_TTS_CHARS} 字）`, 400, cors);
+
+  const voice = env.AZURE_TTS_VOICE || "zh-CN-XiaoxiaoNeural";
+  const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="zh-CN">` +
+    `<voice name="${xmlEscape(voice)}"><prosody rate="-10%">${body}</prosody></voice></speak>`;
+  const resp = await fetch(`https://${env.AZURE_SPEECH_REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+    method: "POST",
+    headers: {
+      "Ocp-Apim-Subscription-Key": env.AZURE_SPEECH_KEY,
+      "Content-Type": "application/ssml+xml",
+      "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
+      "User-Agent": "pracread"
+    },
+    body: ssml
+  });
+  if(!resp.ok){
+    const t = await resp.text();
+    const hint = resp.status === 401 ? "（Azure 密钥或区域不对）" : "";
+    return text(`Azure 语音合成返回 ${resp.status}${hint}：${t.slice(0, 300)}`, 502, cors);
+  }
+  return new Response(resp.body, { status: 200, headers: {
+    ...cors, "Content-Type": "audio/mpeg", "Cache-Control": "public, max-age=2592000"
+  }});
 }

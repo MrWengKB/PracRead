@@ -24,8 +24,10 @@ $("#btnGenerate").addEventListener("click", async ()=>{
   const parsed = parseMarkedText(cleaned);
   currentText = parsed.text;
   pyOverrides = parsed.overrides;
+  demoAllowed = true;  // 老师自己的练习页总是可以听示范
   showView("practice");
   renderTextWithPinyin(currentText, showPinyin, pyOverrides);
+  DemoReader.setup(demoAllowed);
   clearScore();
   await refreshAudioList();
 });
@@ -48,7 +50,8 @@ $("#btnBack").addEventListener("click", ()=>{
   setButtons({rec:true, stop:false, save:false});
   setStatus("状态：未录音");
 
-  $("#inputText").value = currentText ? buildMarkedText(currentText, pyOverrides) : $("#inputText").value;
+  DemoReader.setup(false);
+  $("#inputText").value = currentText ? buildMarkedText(currentText, pyOverrides, parseMarkedText($("#inputText").value).demo) : $("#inputText").value;
   showView("input");
 });
 
@@ -58,6 +61,7 @@ $("#togglePinyin").addEventListener("click", ()=>{
   sw.classList.toggle("on", showPinyin);
   sw.setAttribute("aria-checked", String(showPinyin));
   renderTextWithPinyin(currentText, showPinyin, pyOverrides);
+  DemoReader.refresh();
 });
 
 $("#btnRec").addEventListener("click", startRecording);

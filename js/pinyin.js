@@ -14,6 +14,7 @@ function renderTextWithPinyin(text, show, overrides){
     const py = pys ? pys[i] : (pinyin ? pinyin(ch, { toneType: "symbol" }) : "");
     const span = document.createElement("span");
     span.className = "zh" + (show ? "" : " pyoff");
+    span.dataset.i = i;
     span.setAttribute("role", "button");
     span.tabIndex = 0;
     span.dataset.py = (py || "").trim();
@@ -100,6 +101,8 @@ const SoundAlike = (() => {
 })();
 
 function onCharTap(zh){
+  // 示范朗读打开时：从这个字所在的句子开始示范
+  if (typeof DemoReader === "object" && DemoReader.tapChar(+zh.dataset.i)) return;
   const pyEl = zh.querySelector(".py");
   const hzEl = zh.querySelector(".hz");
   // When pinyin display is off, tapping toggles this character's pinyin.

@@ -371,3 +371,9 @@ dialog.dlg{ background-color: #12141b; color: #e9edf3; }
 .poly-sel{ flex:none; width:auto; min-width: 0; }
 .poly-say{ flex:none; }
 .poly-say{ padding: 4px 10px; }
+
+/* 示范朗读 */
+.demo-bar{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+.zh.speaking{ background: rgba(120,170,255,.22); }
+.zh.speaking .hz{ color:#fff; }
+label.check{ display:flex; align-items:center; gap:8px; font-weight:400; cursor:pointer; }

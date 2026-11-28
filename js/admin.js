@@ -179,7 +179,7 @@ let publishText = "";
 let pubOverrides = {};   // 老师核查后改过的多音字读音 { 字的位置: 读音 }
 let pubPolys = [];
 
-function publishMarkedText(){ return buildMarkedText(publishText, pubOverrides); }
+function publishMarkedText(){ return buildMarkedText(publishText, pubOverrides, $("#pubDemo").checked); }
 
 function renderPolyCheck(){
   const box = $("#polyBox");
@@ -250,6 +250,8 @@ async function openPublish(){
   const parsed = parseMarkedText(text);
   publishText = parsed.text;
   pubOverrides = parsed.overrides;
+  $("#pubDemo").checked = parsed.demo || lsGet("pracread.pubDemo") !== "0";
+  $("#pubDemoField").classList.toggle("hidden", !(typeof AZURE_PROXY_URL === "string" && AZURE_PROXY_URL.trim()));
   renderPolyCheck();
   const firstLine = publishText.split("\n")[0].replace(/\s+/g, " ");
   $("#pubTitle").value = firstLine.slice(0, 16) + (firstLine.length > 16 ? "…" : "");
@@ -392,6 +394,7 @@ $("#btnSaveRoster").addEventListener("click", saveRoster);
 $("#btnLoadClasses").addEventListener("click", loadClasses);
 $("#btnPublish").addEventListener("click", openPublish);
 $("#btnDoPublish").addEventListener("click", doPublish);
+$("#pubDemo").addEventListener("change", () => lsSet("pracread.pubDemo", $("#pubDemo").checked ? "1" : "0"));
 $("#btnPolyCheck").addEventListener("click", () => {
   const list = $("#polyList");
   const open = list.classList.toggle("hidden") === false;

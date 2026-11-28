@@ -1,6 +1,7 @@
 // ---------- App State ----------
 let currentText = "";
 let showPinyin = false;
+let demoAllowed = false;  // 这份作业是否允许示范朗读
 let pyOverrides = {};  // 老师核查后改过的多音字读音 { 字的位置: 读音 }
 
 // Recorder state

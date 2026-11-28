@@ -17,7 +17,7 @@
   <!-- pinyin-pro CDN -->
   <script src="https://unpkg.com/pinyin-pro@3.26.0/dist/index.js"></script>
 
-  <link rel="stylesheet" href="style.css?v=20261128g" />
+  <link rel="stylesheet" href="style.css?v=20261128h" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -72,8 +72,17 @@
         </div>
       </div>
       <div class="card-bd">
+        <div id="demoBar" class="demo-bar hidden">
+          <div class="toggle" title="用 Azure 语音逐句示范朗读">
+            <span>示范朗读</span>
+            <div id="toggleDemo" class="switch" role="switch" aria-checked="false">
+              <div class="knob"></div>
+            </div>
+          </div>
+          <span class="hint" id="demoHint">打开后从头朗读，也可以点任意一句从那句开始。</span>
+        </div>
         <div id="display" class="display"></div>
-        <p class="tap-hint">提示：点一下任意汉字，可听读音；关闭拼音时还会短暂显示该字拼音。</p>
+        <p class="tap-hint">提示：点一下任意汉字，可听读音；关闭拼音时还会短暂显示该字拼音。打开示范朗读时，点哪里就从那一句开始读。</p>
 
         <div class="recbox">
           <div class="row">
@@ -136,6 +145,9 @@
         <div class="field">
           <label>篇章</label>
           <div class="hint" id="pubPreview"></div>
+        </div>
+        <div class="field" id="pubDemoField">
+          <label class="check"><input type="checkbox" id="pubDemo" /> 允许学生听示范朗读（Azure 语音，逐句朗读）</label>
         </div>
         <div class="field poly hidden" id="polyBox">
           <div class="poly-warn">
@@ -267,24 +279,25 @@
     </div>
   </dialog>
 
-  <script src="js/utils.js?v=20261128g"></script>
-  <script src="js/db.js?v=20261128g"></script>
-  <script src="js/state.js?v=20261128g"></script>
-  <script src="js/polyphone.js?v=20261128g"></script>
-  <script src="js/common-chars.js?v=20261128g"></script>
-  <script src="js/pinyin.js?v=20261128g"></script>
-  <script src="js/audio-list.js?v=20261128g"></script>
-  <script src="js/config.js?v=20261128g"></script>
-  <script src="js/sheet-api.js?v=20261128g"></script>
-  <script src="js/assignment-link.js?v=20261128g"></script>
-  <script src="js/score.js?v=20261128g"></script>
-  <script src="js/score-ui.js?v=20261128g"></script>
-  <script src="js/azure.js?v=20261128g"></script>
-  <script src="js/recorder.js?v=20261128g"></script>
-  <script src="js/main.js?v=20261128g"></script>
-  <script src="js/vendor/qrcode.js?v=20261128g"></script>
-  <script src="js/qr.js?v=20261128g"></script>
-  <script src="js/admin.js?v=20261128g"></script>
+  <script src="js/utils.js?v=20261128h"></script>
+  <script src="js/db.js?v=20261128h"></script>
+  <script src="js/state.js?v=20261128h"></script>
+  <script src="js/polyphone.js?v=20261128h"></script>
+  <script src="js/common-chars.js?v=20261128h"></script>
+  <script src="js/pinyin.js?v=20261128h"></script>
+  <script src="js/demo.js?v=20261128h"></script>
+  <script src="js/audio-list.js?v=20261128h"></script>
+  <script src="js/config.js?v=20261128h"></script>
+  <script src="js/sheet-api.js?v=20261128h"></script>
+  <script src="js/assignment-link.js?v=20261128h"></script>
+  <script src="js/score.js?v=20261128h"></script>
+  <script src="js/score-ui.js?v=20261128h"></script>
+  <script src="js/azure.js?v=20261128h"></script>
+  <script src="js/recorder.js?v=20261128h"></script>
+  <script src="js/main.js?v=20261128h"></script>
+  <script src="js/vendor/qrcode.js?v=20261128h"></script>
+  <script src="js/qr.js?v=20261128h"></script>
+  <script src="js/admin.js?v=20261128h"></script>
 </body>
 </html>
 

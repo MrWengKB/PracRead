@@ -42,11 +42,13 @@ async function loadAssignment(){
   const parsed = parseMarkedText(hw.text);
   currentText = parsed.text;
   pyOverrides = parsed.overrides;
+  demoAllowed = parsed.demo;
   document.title = (hw.title || "朗读作业") + " · 朗读练习";
   $("#hwTitle").textContent = hw.title || "朗读作业";
   $("#viewLoading").classList.add("hidden");
   $("#viewPractice").classList.remove("hidden");
   renderTextWithPinyin(currentText, showPinyin, pyOverrides);
+  DemoReader.setup(demoAllowed);
 
   if(hw.mode === "sheet"){
     $("#hwClass").textContent = hw.className ? "班级：" + hw.className : "";
@@ -103,6 +105,7 @@ $("#togglePinyin").addEventListener("click", ()=>{
   sw.classList.toggle("on", showPinyin);
   sw.setAttribute("aria-checked", String(showPinyin));
   renderTextWithPinyin(currentText, showPinyin, pyOverrides);
+  DemoReader.refresh();
 });
 
 $("#btnRec").addEventListener("click", ()=>{
